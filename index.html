@@ -9,18 +9,79 @@
   <div class="container">
     <!-- HEADER -->
     <header class="header">
-      <div class="row" style="gap:10px;">
+      <div class="row" style="gap:8px;">
         <div class="brand-logo">
           <span class="brand-title">Zeesun</span>
           <span class="brand-sub">TOOLS</span>
         </div>
         <button id="btnCheckUpdate" class="btn-update" title="Cek pembaruan ekstensi">Cek Update</button>
+        <button id="btnOpenSettings" class="btn-update" title="Pengaturan UI & Lisensi">Pengaturan</button>
       </div>
       <div class="status-badge">
         <img src="./img/ZeesunLogo_00000.png" alt="Z" id="statusLogo" class="logo-z">
         <span id="statusText" class="status-text">Siap</span>
       </div>
     </header>
+
+    <!-- MODAL PENGATURAN: TAMPILAN & UI + LISENSI -->
+    <div id="settingsModal" class="settings-modal hidden">
+      <div class="settings-card">
+        <div class="settings-header">
+          <span class="settings-title">PENGATURAN</span>
+          <button id="btnCloseSettings" class="btn-small">× Tutup</button>
+        </div>
+
+        <div class="settings-tabs">
+          <button class="settings-tab active" data-stab="tabAppearance">Tampilan &amp; UI</button>
+          <button class="settings-tab" data-stab="tabLicense">Lisensi</button>
+        </div>
+
+        <!-- TAB 1: TAMPILAN & UI -->
+        <div id="tabAppearance" class="settings-panel active">
+          <div class="setting-row">
+            <div class="row space-between">
+              <label class="label">UKURAN UI</label>
+              <span id="uiScaleValue" class="dl-percent">100%</span>
+            </div>
+            <div class="row" style="margin-top:6px;">
+              <input type="range" id="uiScaleRange" min="85" max="125" step="5" value="100" class="scale-slider">
+              <button id="btnResetScale" class="btn-small">Reset</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <label class="label">TEMA</label>
+            <div class="grid-2" style="margin-top:6px;">
+              <button id="btnThemeDark" class="btn theme-btn active" data-theme="dark">Dark Mode</button>
+              <button id="btnThemeLight" class="btn theme-btn" data-theme="light">Light Mode</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: LISENSI -->
+        <div id="tabLicense" class="settings-panel">
+          <div class="setting-row">
+            <div class="row space-between">
+              <label class="label">STATUS LISENSI</label>
+              <span id="licenseBadge" class="license-badge">Belum Aktif</span>
+            </div>
+            <div id="licenseDeviceInfo" class="hint" style="margin-top:4px;">Device ID: -</div>
+          </div>
+
+          <div class="setting-row">
+            <label class="label">MASUKKAN LICENSE KEY</label>
+            <div class="row" style="margin-top:6px;">
+              <input type="text" id="licenseKeyInput" class="input-flex" placeholder="XXXX-XXXX-XXXX-XXXX">
+              <button id="btnActivateLicense" class="btn primary">Aktifkan</button>
+            </div>
+            <div class="row space-between" style="margin-top:6px;">
+              <span id="licenseMsg" class="dl-log">1 key = 1 device. 0000-0000-0000-0000 = Developer/Tester.</span>
+              <button id="btnClearLicense" class="btn-small">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- COPY LINK & AUTO IMPORT -->
     <section class="section">
