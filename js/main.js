@@ -49,6 +49,9 @@ const categoryTabs = document.getElementById("categoryTabs");
 // Elemen Halaman 2 (Presets & Tools)
 const pageTabs = document.querySelectorAll(".page-tab");
 const pageContents = document.querySelectorAll(".page-content");
+const btnPickPresetFolder = document.getElementById("btnPickPresetFolder");
+const btnPresetBack = document.getElementById("btnPresetBack");
+const presetPathLabel = document.getElementById("presetPathLabel");
 const btnRefreshPresets = document.getElementById("btnRefreshPresets");
 const searchUserPreset = document.getElementById("searchUserPreset");
 const userPresetList = document.getElementById("userPresetList");
@@ -69,6 +72,9 @@ const dlLog = document.getElementById("dlLog");
 let rootLibraryDir = config.rootLibraryDir || localStorage.getItem("zeesun_library_root") || "";
 let currentDir = config.lastOpenDir || rootLibraryDir || "";
 let currentEntries = [];
+let rootPresetDir = config.rootPresetDir || "";
+let currentPresetDir = config.lastPresetDir || "";
+let presetEntries = [];
 let userPresetsEntries = [];
 let activeCategory = "all";
 let spinTimeout = null;
@@ -190,13 +196,13 @@ pageTabs.forEach((tab) => {
     const targetEl = document.getElementById(targetId);
     if (targetEl) targetEl.classList.add("active");
 
-    if (targetId === "pagePresets" && userPresetsEntries.length === 0) {
+    if (targetId === "pagePresets" && presetEntries.length === 0) {
       loadUserPresetsList();
     }
   });
 });
 
-// ====== USER PRESETS & SAVE PRESET ======
+// ====== USER PRESETS (.FFX) - DIRECT FOLDER + PILIH FOLDER ======
 function findAEUserPresetsDir() {
   const exactPath = "C:\\Users\\User\\Documents\\Adobe\\After Effects 2025\\User Presets";
   if (fs.existsSync(exactPath)) return exactPath;
@@ -217,50 +223,105 @@ function findAEUserPresetsDir() {
   return null;
 }
 
-function loadUserPresetsList() {
-  const dir = findAEUserPresetsDir();
-  if (!dir || !fs.existsSync(dir)) {
-    userPresetList.innerHTML = `<div class="empty-msg">Folder User Presets tidak ditemukan.</div>`;
+function openPresetDirectory(dirPath) {
+  if (!dirPath || !fs.existsSync(dirPath)) {
+    presetPathLabel.textContent = "Default: User Presets AE";
+    btnPresetBack.disabled = true;
+    userPresetList.innerHTML = `<div class="empty-msg">Folder preset belum dipilih. Klik "Pilih Folder".</div>`;
     return;
   }
+
+  currentPresetDir = dirPath;
+  saveConfig({ lastPresetDir: currentPresetDir });
+  presetPathLabel.textContent = dirPath;
+  presetPathLabel.title = dirPath;
+
+  const isAtRoot = rootPresetDir && path.resolve(currentPresetDir) === path.resolve(rootPresetDir);
+  btnPresetBack.disabled = !rootPresetDir || isAtRoot;
 
   let items = [];
   try {
-    items = fs.readdirSync(dir, { withFileTypes: true });
+    items = fs.readdirSync(dirPath, { withFileTypes: true });
   } catch (e) {
-    userPresetList.innerHTML = `<div class="empty-msg">Gagal membaca User Presets.</div>`;
+    userPresetList.innerHTML = `<div class="empty-msg">Gagal membaca folder preset.</div>`;
     return;
   }
 
-  userPresetsEntries = items
-    .filter((it) => !it.isDirectory() && path.extname(it.name).toLowerCase() === ".ffx")
-    .map((it) => ({
-      name: it.name,
-      path: path.join(dir, it.name)
-    }))
+  const folders = items
+    .filter((it) => it.isDirectory())
+    .map((it) => ({ isDir: true, name: it.name, path: path.join(dirPath, it.name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  const files = items
+    .filter((it) => !it.isDirectory() && path.extname(it.name).toLowerCase() === ".ffx")
+    .map((it) => ({ isDir: false, name: it.name, path: path.join(dirPath, it.name) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  presetEntries = [...folders, ...files];
+  userPresetsEntries = files;
   renderUserPresets(searchUserPreset.value);
+}
+
+function loadUserPresetsList() {
+  if (!rootPresetDir) {
+    rootPresetDir = findAEUserPresetsDir() || "";
+  }
+  const target = currentPresetDir || rootPresetDir || "";
+  openPresetDirectory(target);
 }
 
 function renderUserPresets(filter = "") {
   userPresetList.innerHTML = "";
   const q = filter.toLowerCase();
-  const filtered = userPresetsEntries.filter((p) => p.name.toLowerCase().includes(q));
+  const filtered = presetEntries.filter((p) => p.name.toLowerCase().includes(q));
 
   if (filtered.length === 0) {
-    userPresetList.innerHTML = `<div class="empty-msg">Tidak ada preset .ffx yang cocok.</div>`;
+    userPresetList.innerHTML = `<div class="empty-msg">Tidak ada folder atau preset .ffx yang cocok.</div>`;
     return;
   }
 
-  filtered.forEach((preset) => {
+  filtered.forEach((entry) => {
     const div = document.createElement("div");
-    div.className = "asset-item";
-    div.innerHTML = `<span class="asset-name">${preset.name.replace(/\.ffx$/i, "")}</span><span class="asset-ext">FFX</span>`;
-    div.addEventListener("click", () => {
-      runJSX(`applyPresetFile("${escapePath(preset.path)}")`);
-    });
+    if (entry.isDir) {
+      div.className = "asset-item is-folder";
+      div.innerHTML = `<span class="asset-name">📁 ${entry.name}</span><span class="asset-ext folder">Folder</span>`;
+      div.addEventListener("click", () => {
+        searchUserPreset.value = "";
+        openPresetDirectory(entry.path);
+      });
+    } else {
+      div.className = "asset-item";
+      div.innerHTML = `<span class="asset-name">${entry.name.replace(/\.ffx$/i, "")}</span><span class="asset-ext">FFX</span>`;
+      div.addEventListener("click", () => {
+        runJSX(`applyPresetFile("${escapePath(entry.path)}")`);
+      });
+    }
     userPresetList.appendChild(div);
+  });
+}
+
+if (btnPickPresetFolder) {
+  btnPickPresetFolder.addEventListener("click", () => {
+    const picked = window.cep.fs.showOpenDialog(false, true, "Pilih Folder Preset (.FFX)");
+    if (picked.err === 0 && picked.data && picked.data.length > 0) {
+      rootPresetDir = picked.data[0];
+      saveConfig({ rootPresetDir, lastPresetDir: rootPresetDir });
+      searchUserPreset.value = "";
+      openPresetDirectory(rootPresetDir);
+      setStatus("Folder preset dibuka!", false);
+      pulseSpin(350);
+    }
+  });
+}
+
+if (btnPresetBack) {
+  btnPresetBack.addEventListener("click", () => {
+    if (!currentPresetDir) return;
+    const parent = path.dirname(currentPresetDir);
+    if (parent && fs.existsSync(parent)) {
+      searchUserPreset.value = "";
+      openPresetDirectory(parent);
+    }
   });
 }
 
@@ -629,7 +690,7 @@ btnChangeSaveDir.addEventListener("click", () => {
   }
 });
 
-// Helper: Download direct link pakai curl.exe bawaan Windows (bebas error EACCES di AE)
+// Helper: Download direct link pakai curl.exe bawaan Windows
 function downloadDirectFile(url, destPathWithoutExt, forcedExt = "", isImageMode = false) {
   return new Promise((resolve, reject) => {
     const tempPath = destPathWithoutExt + ".tmp";
@@ -1002,9 +1063,124 @@ searchPreset.addEventListener("input", (e) => {
   renderExplorer(e.target.value);
 });
 
-// Muat otomatis folder terakhir saat AE / panel dibuka kembali
 if (currentDir && fs.existsSync(currentDir)) {
   openDirectory(currentDir);
 } else if (rootLibraryDir && fs.existsSync(rootLibraryDir)) {
   openDirectory(rootLibraryDir);
+}
+
+// ====== AUTO-UPDATE EXTENSION (CEK -> UPDATE -> VERSI FINAL) ======
+const CURRENT_VERSION = "1.0.0";
+const UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/ZeesunTools/ZeesunTools/main/version.json";
+
+const btnCheckUpdate = document.getElementById("btnCheckUpdate");
+let pendingUpdateData = null;
+
+function isNewerVersion(remoteVer, localVer) {
+  const r = String(remoteVer).split(".").map((n) => parseInt(n, 10) || 0);
+  const l = String(localVer).split(".").map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(r.length, l.length);
+  for (let i = 0; i < len; i++) {
+    if ((r[i] || 0) > (l[i] || 0)) return true;
+    if ((r[i] || 0) < (l[i] || 0)) return false;
+  }
+  return false;
+}
+
+function curlFetchText(url) {
+  return new Promise((resolve, reject) => {
+    const proc = spawn("curl.exe", ["-L", "-s", "-S", "-f", url]);
+    let out = "";
+    let err = "";
+    proc.stdout.on("data", (d) => { out += d.toString(); });
+    proc.stderr.on("data", (d) => { err += d.toString(); });
+    proc.on("close", (code) => {
+      if (code === 0) resolve(out);
+      else reject(new Error(err.trim() || "Gagal terhubung ke server update (code " + code + ")."));
+    });
+    proc.on("error", reject);
+  });
+}
+
+function curlDownloadToFile(url, destPath) {
+  return new Promise((resolve, reject) => {
+    const dir = path.dirname(destPath);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const proc = spawn("curl.exe", ["-L", "-s", "-S", "-f", "-o", destPath, url]);
+    let err = "";
+    proc.stderr.on("data", (d) => { err += d.toString(); });
+    proc.on("close", (code) => {
+      if (code === 0 && fs.existsSync(destPath)) resolve(destPath);
+      else reject(new Error(err.trim() || "Gagal download " + path.basename(destPath)));
+    });
+    proc.on("error", reject);
+  });
+}
+
+if (btnCheckUpdate) {
+  btnCheckUpdate.addEventListener("click", async () => {
+    if (pendingUpdateData) {
+      const extDir = csInterface.getSystemPath(SystemPath.EXTENSION);
+      btnCheckUpdate.disabled = true;
+      btnCheckUpdate.textContent = "Updating...";
+      setStatus("Mengunduh update...", true);
+
+      try {
+        const files = pendingUpdateData.files || [
+          "index.html",
+          "css/style.css",
+          "js/main.js",
+          "jsx/hostscript.jsx"
+        ];
+        const base = pendingUpdateData.baseUrl.endsWith("/")
+          ? pendingUpdateData.baseUrl
+          : pendingUpdateData.baseUrl + "/";
+
+        for (const relPath of files) {
+          setStatus("Update: " + relPath, true);
+          await curlDownloadToFile(base + relPath, path.join(extDir, relPath));
+        }
+
+        setStatus("Update selesai! Memuat ulang...", false);
+        btnCheckUpdate.textContent = "Selesai!";
+        pendingUpdateData = null;
+
+        setTimeout(() => {
+          window.location.reload();
+        }, 900);
+      } catch (err) {
+        setStatus("Update gagal: " + err.message, false);
+        btnCheckUpdate.textContent = "Coba Lagi";
+        btnCheckUpdate.disabled = false;
+      }
+      return;
+    }
+
+    btnCheckUpdate.disabled = true;
+    btnCheckUpdate.textContent = "Mengecek...";
+    setStatus("Cek update...", true);
+
+    try {
+      const raw = await curlFetchText(UPDATE_MANIFEST_URL + "?t=" + Date.now());
+      const manifest = JSON.parse(raw);
+
+      if (manifest.version && isNewerVersion(manifest.version, CURRENT_VERSION)) {
+        pendingUpdateData = manifest;
+        btnCheckUpdate.textContent = "Update v" + manifest.version;
+        btnCheckUpdate.classList.add("has-update");
+        btnCheckUpdate.disabled = false;
+        setStatus("Tersedia update v" + manifest.version + "!", false);
+      } else {
+        pendingUpdateData = null;
+        btnCheckUpdate.textContent = "Cek Update";
+        btnCheckUpdate.classList.remove("has-update");
+        btnCheckUpdate.disabled = false;
+        setStatus("Ini versi final (v" + CURRENT_VERSION + ")", false);
+      }
+    } catch (err) {
+      btnCheckUpdate.textContent = "Cek Update";
+      btnCheckUpdate.disabled = false;
+      setStatus("Gagal cek update (cek link/internet).", false);
+    }
+  });
 }
