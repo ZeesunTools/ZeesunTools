@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Zeesun Tools</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="row" style="gap:10px;">
+        <div class="brand-logo">
+          <span class="brand-title">Zeesun</span>
+          <span class="brand-sub">TOOLS</span>
+        </div>
+        <button id="btnCheckUpdate" class="btn-update" title="Cek pembaruan ekstensi">Cek Update</button>
+      </div>
+      <div class="status-badge">
+        <img src="./img/ZeesunLogo_00000.png" alt="Z" id="statusLogo" class="logo-z">
+        <span id="statusText" class="status-text">Siap</span>
+      </div>
+    </header>
+
+    <!-- COPY LINK & AUTO IMPORT -->
+    <section class="section">
+      <div class="row space-between">
+        <label class="label">IMPORT DARI LINK</label>
+        <div class="row">
+          <select id="importFormat" class="format-select">
+            <option value="mp4">Video (MP4)</option>
+            <option value="mp3">Audio (MP3)</option>
+            <option value="image">Gambar (PNG/JPG)</option>
+          </select>
+          <button id="btnChangeSaveDir" class="btn-small">Folder Simpan</button>
+        </div>
+      </div>
+      <div class="row">
+        <input type="text" id="linkInput" class="input-flex" placeholder="Paste link YouTube / mp3 / mp4 / gambar...">
+        <button id="btnPasteImport" class="btn primary">Import</button>
+      </div>
+      <div id="saveDirLabel" class="hint">Folder simpan: belum dipilih (akan diminta 1x).</div>
+
+      <!-- SPACE UI DOWNLOAD / PROGRESS -->
+      <div id="downloadBox" class="download-box">
+        <div class="download-top">
+          <span id="dlStatus" class="dl-status">Menunggu link...</span>
+          <span id="dlPercent" class="dl-percent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="dlBar" class="progress-fill"></div>
+        </div>
+        <div id="dlLog" class="dl-log">Status download &amp; error akan tampil di sini.</div>
+      </div>
+    </section>
+
+    <!-- 2 KATEGORI KIRI & KANAN: SHORTCUT + PURGE -->
+    <div class="grid-2-panels">
+      <section class="section">
+        <label class="label">SHORTCUT CEPAT</label>
+        <div class="grid-2">
+          <button class="btn" onclick="runJSX('duplicateLayer()')">Duplicate</button>
+          <button class="btn" onclick="runJSX('splitLayer()')">Split</button>
+          <button class="btn" onclick="runJSX('copyLayer()')">Copy</button>
+          <button class="btn" onclick="runJSX('pasteLayer()')">Paste</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <label class="label">PURGE &amp; CACHE</label>
+        <div class="grid-2">
+          <button class="btn danger" onclick="runJSX('purgeAll()')">All</button>
+          <button class="btn" onclick="runJSX('purgeMemory()')">Memory</button>
+          <button class="btn" onclick="runJSX('purgeImage()')">Image</button>
+          <button class="btn" onclick="runJSX('purgeDisk()')">Disk...</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- NAVIGASI HALAMAN: LIBRARY vs PRESETS & TOOLS -->
+    <section class="section flex-grow">
+      <div class="main-page-tabs">
+        <button id="tabPageLibrary" class="page-tab active" data-page="pageLibrary">LIBRARY &amp; ASSETS</button>
+        <button id="tabPagePresets" class="page-tab" data-page="pagePresets">PRESETS &amp; TOOLS</button>
+      </div>
+
+      <!-- ========== HALAMAN 1: LIBRARY & ASSETS ========== -->
+      <div id="pageLibrary" class="page-content active">
+        <div class="row space-between">
+          <label class="label">FOLDER EXPLORER</label>
+          <button id="btnPickFolder" class="btn-small">Pilih Folder</button>
+        </div>
+
+        <div class="folder-nav">
+          <button id="btnFolderBack" class="btn-small" disabled>← Kembali</button>
+          <span id="currentPathLabel" class="path-label">Belum ada folder</span>
+        </div>
+
+        <div id="categoryTabs" class="category-tabs">
+          <button class="cat-btn active" data-cat="all">Semua</button>
+          <button class="cat-btn" data-cat="video">MP4/MOV</button>
+          <button class="cat-btn" data-cat="audio">MP3</button>
+          <button class="cat-btn" data-cat="image">Gambar</button>
+          <button class="cat-btn" data-cat="lut">LUTs</button>
+        </div>
+
+        <input type="text" id="searchPreset" class="search-input" placeholder="Cari folder / file / .cube...">
+
+        <!-- KOTAK PREVIEW MEDIA + WAVEFORM SPECTRUM -->
+        <div id="previewBox" class="preview-box hidden">
+          <div class="preview-header">
+            <span id="previewTitle" class="preview-title">Preview</span>
+            <button id="btnClosePreview" class="btn-small">× Tutup</button>
+          </div>
+          <div id="previewBody" class="preview-body"></div>
+          <div class="preview-actions">
+            <button id="btnPreviewApply" class="btn primary" style="width:100%;">Import / Terapkan ke Layer</button>
+          </div>
+        </div>
+
+        <div id="assetList" class="asset-list">
+          <div class="empty-msg">Klik "Pilih Folder" untuk membuka library (.mp3, .mp4, .mov, gambar, .cube).</div>
+        </div>
+      </div>
+
+      <!-- ========== HALAMAN 2: PRESETS, KEYFRAME & CURVE ========== -->
+      <div id="pagePresets" class="page-content">
+        <!-- KEYFRAME & CURVE TOOLS -->
+        <div class="sub-card">
+          <label class="label">KEYFRAME &amp; CURVE</label>
+          <div class="grid-3">
+            <button class="btn" onclick="runJSX('applyEasePreset(&quot;easy&quot;)')">Easy Ease</button>
+            <button class="btn" onclick="runJSX('applyEasePreset(&quot;in&quot;)')">Ease In</button>
+            <button class="btn" onclick="runJSX('applyEasePreset(&quot;out&quot;)')">Ease Out</button>
+            <button class="btn" onclick="runJSX('applyEasePreset(&quot;linear&quot;)')">Linear</button>
+            <button class="btn" onclick="runJSX('applyEasePreset(&quot;hold&quot;)')">Hold</button>
+            <button class="btn" onclick="runJSX('reverseKeyframes()')">Reverse</button>
+          </div>
+          <label class="label" style="margin-top:4px;">CURVE / SPEED GRAPH</label>
+          <div class="grid-3">
+            <button class="btn curve-btn" onclick="runJSX('applyCurvePreset(75, 75)')">Smooth (75)</button>
+            <button class="btn curve-btn" onclick="runJSX('applyCurvePreset(90, 90)')">Strong (90)</button>
+            <button class="btn curve-btn" onclick="runJSX('applyCurvePreset(15, 85)')">Fast In</button>
+            <button class="btn curve-btn" onclick="runJSX('applyCurvePreset(85, 15)')">Fast Out</button>
+            <button class="btn curve-btn" onclick="runJSX('applyCurvePreset(33, 33)')">Soft (33)</button>
+            <button class="btn curve-btn" onclick="runJSX('applyCurvePreset(100, 100)')">Snappy (100)</button>
+          </div>
+        </div>
+
+        <!-- USER PRESETS (.FFX) -->
+        <div class="row space-between" style="margin-top:4px;">
+          <label class="label">USER PRESETS (.FFX)</label>
+          <div class="row">
+            <button id="btnSavePreset" class="btn-small btn-green">Save Preset</button>
+            <button id="btnRefreshPresets" class="btn-small">Refresh</button>
+          </div>
+        </div>
+
+        <input type="text" id="searchUserPreset" class="search-input" placeholder="Cari preset .ffx (Shake, Glitch, cg...)...">
+
+        <div id="userPresetList" class="asset-list preset-list">
+          <div class="empty-msg">Klik Refresh untuk memuat User Presets After Effects.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER COPYRIGHT -->
+    <footer class="footer-credit">
+      <img src="./img/ZeesunLogo_00000.png" alt="Z" class="footer-logo-z">
+      <span>&copy; 2027 Zeesun Tools</span>
+    </footer>
+  </div>
+
+  <script src="./js/CSInterface.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
