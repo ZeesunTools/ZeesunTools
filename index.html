@@ -147,19 +147,25 @@
           </div>
         </div>
 
-        <!-- USER PRESETS (.FFX) -->
+        <!-- USER PRESETS (.FFX) - DIRECT FOLDER EXPLORER -->
         <div class="row space-between" style="margin-top:4px;">
           <label class="label">USER PRESETS (.FFX)</label>
           <div class="row">
+            <button id="btnPickPresetFolder" class="btn-small">Pilih Folder</button>
             <button id="btnSavePreset" class="btn-small btn-green">Save Preset</button>
             <button id="btnRefreshPresets" class="btn-small">Refresh</button>
           </div>
         </div>
 
-        <input type="text" id="searchUserPreset" class="search-input" placeholder="Cari preset .ffx (Shake, Glitch, cg...)...">
+        <div class="folder-nav">
+          <button id="btnPresetBack" class="btn-small" disabled>← Kembali</button>
+          <span id="presetPathLabel" class="path-label">Default: User Presets AE</span>
+        </div>
+
+        <input type="text" id="searchUserPreset" class="search-input" placeholder="Cari folder / preset .ffx (Shake, Glitch, cg...)...">
 
         <div id="userPresetList" class="asset-list preset-list">
-          <div class="empty-msg">Klik Refresh untuk memuat User Presets After Effects.</div>
+          <div class="empty-msg">Memuat preset .ffx...</div>
         </div>
       </div>
     </section>
