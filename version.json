@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "baseUrl": "https://raw.githubusercontent.com/USERNAME_KAMU/ZeesunTools/main/",
+  "baseUrl": "https://raw.githubusercontent.com/ZeesunTools/ZeesunTools/main/",
   "files": [
     "index.html",
     "css/style.css",
