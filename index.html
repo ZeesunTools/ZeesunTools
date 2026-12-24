@@ -7,6 +7,34 @@
 </head>
 <body>
   <div class="container">
+    <!-- GATE / HALAMAN AKTIVASI LISENSI KEY -->
+    <div id="licenseGate" class="license-gate hidden">
+      <div class="license-card">
+        <div class="row space-between">
+          <div class="brand-logo">
+            <span class="brand-title">Zeesun</span>
+            <span class="brand-sub">LICENSE</span>
+          </div>
+          <span id="gateBadge" class="license-badge">1 Device</span>
+        </div>
+
+        <p class="gate-desc">
+          Masukkan license key untuk membuka akses Zeesun Tools. Key biasa terikat ke 1 perangkat; gunakan 0000-0000-0000-0000 untuk Developer/Tester.
+        </p>
+
+        <div id="gateDeviceId" class="hint">Device ID: -</div>
+
+        <input type="text" id="gateKeyInput" placeholder="XXXX-XXXX-XXXX-XXXX">
+
+        <div class="row">
+          <button id="btnGateActivate" class="btn primary" style="flex:1;">Aktifkan &amp; Masuk</button>
+          <button id="btnGateSettings" class="btn-small">Pengaturan</button>
+        </div>
+
+        <div id="gateMsg" class="dl-log">Menunggu license key...</div>
+      </div>
+    </div>
+
     <!-- HEADER -->
     <header class="header">
       <div class="row" style="gap:8px;">
@@ -15,7 +43,7 @@
           <span class="brand-sub">TOOLS</span>
         </div>
         <button id="btnCheckUpdate" class="btn-update" title="Cek pembaruan ekstensi">Cek Update</button>
-        <button id="btnOpenSettings" class="btn-update" title="Pengaturan UI & Lisensi">Pengaturan</button>
+        <button id="btnOpenSettings" class="btn-update" title="Pengaturan UI &amp; Lisensi">Pengaturan</button>
       </div>
       <div class="status-badge">
         <img src="./img/ZeesunLogo_00000.png" alt="Z" id="statusLogo" class="logo-z">
